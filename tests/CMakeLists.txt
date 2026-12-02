@@ -39,3 +39,7 @@ add_test(TestDeviceGPIO TestDeviceGPIO)
 add_executable(TestRegistryThreads TestRegistryThreads.cpp)
 target_link_libraries(TestRegistryThreads SoapySDR)
 add_test(TestRegistryThreads TestRegistryThreads)
+
+add_executable(TestFactory TestFactory.cpp)
+target_link_libraries(TestFactory SoapySDR)
+add_test(TestFactory TestFactory)
