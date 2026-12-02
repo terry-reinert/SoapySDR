@@ -31,3 +31,9 @@ add_test(TestConvertTypes TestConvertTypes)
 add_executable(TestDeviceCWrappers TestDeviceCWrappers.cpp)
 target_link_libraries(TestDeviceCWrappers SoapySDR)
 add_test(TestDeviceCWrappers TestDeviceCWrappers)
+
+if (TARGET SoapySDRUtil)
+    add_test(NAME SoapySDRUtil_InvalidRate COMMAND SoapySDRUtil --rate=abc)
+    set_tests_properties(SoapySDRUtil_InvalidRate PROPERTIES
+        PASS_REGULAR_EXPRESSION "--rate must be a positive number")
+endif()
