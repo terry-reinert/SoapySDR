@@ -56,3 +56,13 @@ if (MSVC)
     set_tests_properties(LuaJIT_TestArgInfo PROPERTIES
         ENVIRONMENT "SOAPY_SDR_TEST_C_RUNTIME=$<IF:$<CONFIG:Debug>,ucrtbased,ucrtbase>")
 endif()
+
+add_test(
+    NAME LuaJIT_TestGlobals
+    COMMAND ${LUAJIT_INTERPRETER} ${CMAKE_CURRENT_SOURCE_DIR}/TestGlobals.lua
+        ${CMAKE_CURRENT_SOURCE_DIR}/../Device.lua
+        ${CMAKE_CURRENT_BINARY_DIR}/../init.lua
+        ${CMAKE_CURRENT_SOURCE_DIR}/../Lib.lua
+        ${CMAKE_CURRENT_SOURCE_DIR}/../Logger.lua
+        ${CMAKE_CURRENT_SOURCE_DIR}/../Time.lua
+        ${CMAKE_CURRENT_SOURCE_DIR}/../Utility.lua)
