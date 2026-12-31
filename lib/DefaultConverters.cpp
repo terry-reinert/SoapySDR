@@ -72,7 +72,7 @@ static void genericS16toS16(const void *srcBuff, void *dstBuff, const size_t num
       auto *dst = (int16_t*)dstBuff;
       for (size_t i = 0; i < numElems*elemDepth; i++)
         {
-          dst[i] = SoapySDR::saturate<int16_t>(src[i] * scaler);
+          dst[i] = SoapySDR::saturate<int16_t>(src[i] * float(scaler));
         }
     }
 }
@@ -93,7 +93,7 @@ static void genericS8toS8(const void *srcBuff, void *dstBuff, const size_t numEl
       auto *dst = (int8_t*)dstBuff;
       for (size_t i = 0; i < numElems*elemDepth; i++)
         {
-          dst[i] = SoapySDR::saturate<int8_t>(src[i] * scaler);
+          dst[i] = SoapySDR::saturate<int8_t>(src[i] * float(scaler));
         }
     }
 }
@@ -217,7 +217,7 @@ static void genericS16toU16(const void *srcBuff, void *dstBuff, const size_t num
   auto *dst = (uint16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(src[i] * float(scaler)));
     }
 }
 
@@ -229,7 +229,7 @@ static void genericU16toS16(const void *srcBuff, void *dstBuff, const size_t num
   auto *dst = (int16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U16toS16(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U16toS16(src[i]) * float(scaler));
     }
 }
 
@@ -242,7 +242,7 @@ static void genericS16toS8(const void *srcBuff, void *dstBuff, const size_t numE
   auto *dst = (int8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(src[i] * float(scaler)));
     }
 }
 
@@ -254,7 +254,7 @@ static void genericS8toS16(const void *srcBuff, void *dstBuff, const size_t numE
   auto *dst = (int16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::S8toS16(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::S8toS16(src[i]) * float(scaler));
     }
 }
 
@@ -267,7 +267,7 @@ static void genericS16toU8(const void *srcBuff, void *dstBuff, const size_t numE
   auto *dst = (uint8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toU8(SoapySDR::saturate<int16_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S16toU8(SoapySDR::saturate<int16_t>(src[i] * float(scaler)));
     }
 }
 
@@ -279,7 +279,7 @@ static void genericU8toS16(const void *srcBuff, void *dstBuff, const size_t numE
   auto *dst = (int16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U8toS16(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U8toS16(src[i]) * float(scaler));
     }
 }
 
@@ -292,7 +292,8 @@ static void genericU16toS8(const void *srcBuff, void *dstBuff, const size_t numE
   auto *dst = (int8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(SoapySDR::U16toS16(src[i]) * scaler));
+      const float sample = SoapySDR::U16toS16(src[i]) * float(scaler);
+      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(sample));
     }
 }
 
@@ -304,7 +305,8 @@ static void genericS8toU16(const void *srcBuff, void *dstBuff, const size_t numE
   auto *dst = (uint16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(SoapySDR::S8toS16(src[i]) * scaler));
+      const float sample = SoapySDR::S8toS16(src[i]) * float(scaler);
+      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(sample));
     }
 }
 
@@ -317,7 +319,7 @@ static void genericS8toU8(const void *srcBuff, void *dstBuff, const size_t numEl
   auto *dst = (uint8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S8toU8(SoapySDR::saturate<int8_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S8toU8(SoapySDR::saturate<int8_t>(src[i] * float(scaler)));
     }
 }
 
@@ -329,7 +331,7 @@ static void genericU8toS8(const void *srcBuff, void *dstBuff, const size_t numEl
   auto *dst = (int8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int8_t>(SoapySDR::U8toS8(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int8_t>(SoapySDR::U8toS8(src[i]) * float(scaler));
     }
 }
 
@@ -396,7 +398,7 @@ static void genericCS16toCS16(const void *srcBuff, void *dstBuff, const size_t n
       auto *dst = (int16_t*)dstBuff;
       for (size_t i = 0; i < numElems*elemDepth; i++)
         {
-          dst[i] = SoapySDR::saturate<int16_t>(src[i] * scaler);
+          dst[i] = SoapySDR::saturate<int16_t>(src[i] * float(scaler));
         }
     }
 }
@@ -417,7 +419,7 @@ static void genericCS8toCS8(const void *srcBuff, void *dstBuff, const size_t num
       auto *dst = (int8_t*)dstBuff;
       for (size_t i = 0; i < numElems*elemDepth; i++)
         {
-          dst[i] = SoapySDR::saturate<int8_t>(src[i] * scaler);
+          dst[i] = SoapySDR::saturate<int8_t>(src[i] * float(scaler));
         }
     }
 }
@@ -541,7 +543,7 @@ static void genericCS16toCU16(const void *srcBuff, void *dstBuff, const size_t n
   auto *dst = (uint16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(src[i] * float(scaler)));
     }
 }
 
@@ -553,7 +555,7 @@ static void genericCU16toCS16(const void *srcBuff, void *dstBuff, const size_t n
   auto *dst = (int16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U16toS16(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U16toS16(src[i]) * float(scaler));
     }
 }
 
@@ -566,7 +568,7 @@ static void genericCS16toCS8(const void *srcBuff, void *dstBuff, const size_t nu
   auto *dst = (int8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(src[i] * float(scaler)));
     }
 }
 
@@ -578,7 +580,7 @@ static void genericCS8toCS16(const void *srcBuff, void *dstBuff, const size_t nu
   auto *dst = (int16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::S8toS16(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::S8toS16(src[i]) * float(scaler));
     }
 }
 
@@ -591,7 +593,7 @@ static void genericCS16toCU8(const void *srcBuff, void *dstBuff, const size_t nu
   auto *dst = (uint8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toU8(SoapySDR::saturate<int16_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S16toU8(SoapySDR::saturate<int16_t>(src[i] * float(scaler)));
     }
 }
 
@@ -603,7 +605,7 @@ static void genericCU8toCS16(const void *srcBuff, void *dstBuff, const size_t nu
   auto *dst = (int16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U8toS16(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(SoapySDR::U8toS16(src[i]) * float(scaler));
     }
 }
 
@@ -616,7 +618,8 @@ static void genericCU16toCS8(const void *srcBuff, void *dstBuff, const size_t nu
   auto *dst = (int8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(SoapySDR::U16toS16(src[i]) * scaler));
+      const float sample = SoapySDR::U16toS16(src[i]) * float(scaler);
+      dst[i] = SoapySDR::S16toS8(SoapySDR::saturate<int16_t>(sample));
     }
 }
 
@@ -628,7 +631,8 @@ static void genericCS8toCU16(const void *srcBuff, void *dstBuff, const size_t nu
   auto *dst = (uint16_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(SoapySDR::S8toS16(src[i]) * scaler));
+      const float sample = SoapySDR::S8toS16(src[i]) * float(scaler);
+      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(sample));
     }
 }
 
@@ -641,7 +645,7 @@ static void genericCS8toCU8(const void *srcBuff, void *dstBuff, const size_t num
   auto *dst = (uint8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::S8toU8(SoapySDR::saturate<int8_t>(src[i] * scaler));
+      dst[i] = SoapySDR::S8toU8(SoapySDR::saturate<int8_t>(src[i] * float(scaler)));
     }
 }
 
@@ -653,7 +657,7 @@ static void genericCU8toCS8(const void *srcBuff, void *dstBuff, const size_t num
   auto *dst = (int8_t*)dstBuff;
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::saturate<int8_t>(SoapySDR::U8toS8(src[i]) * scaler);
+      dst[i] = SoapySDR::saturate<int8_t>(SoapySDR::U8toS8(src[i]) * float(scaler));
     }
 }
 
