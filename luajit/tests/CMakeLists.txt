@@ -48,3 +48,10 @@ foreach(test ${tests})
         NAME LuaJIT_${test}
         COMMAND ${LUAJIT_INTERPRETER} ${CMAKE_CURRENT_SOURCE_DIR}/${test}.lua)
 endforeach()
+
+# TestArgInfo hands SoapySDR memory to free(), so it must allocate with the same
+# C runtime as SoapySDR. With MSVC that depends on the build configuration.
+if (MSVC)
+    set_tests_properties(LuaJIT_TestArgInfo PROPERTIES
+        ENVIRONMENT "SOAPY_SDR_TEST_C_RUNTIME=$<IF:$<CONFIG:Debug>,ucrtbased,ucrtbase>")
+endif()

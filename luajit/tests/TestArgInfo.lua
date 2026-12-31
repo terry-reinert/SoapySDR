@@ -8,20 +8,24 @@ ffi = require("ffi")
 luaunit = require("luaunit")
 
 -- The SoapySDRArgInfo clear functions free() every string, so the test
--- inputs must be allocated on the C heap, as the C API would.
--- strdup is not exported by the Windows C runtime, so copy with malloc.
+-- inputs must come from the malloc() of the C runtime SoapySDR links against.
+-- With MSVC that can differ from LuaJIT's (a Debug build uses ucrtbased), and
+-- freeing across the two stops on a debug heap assertion dialog, so CMake
+-- names the runtime to use there.
 pcall(ffi.cdef, [[
     void *malloc(size_t size);
 ]])
+local runtimeName = os.getenv("SOAPY_SDR_TEST_C_RUNTIME")
+local runtime = runtimeName and ffi.load(runtimeName) or ffi.C
 
 local function cString(s)
-    local str = ffi.cast("char *", ffi.C.malloc(#s + 1))
+    local str = ffi.cast("char *", runtime.malloc(#s + 1))
     ffi.copy(str, s)
     return str
 end
 
 local function cStringArray(strings)
-    local arr = ffi.cast("char **", ffi.C.malloc(ffi.sizeof("char *") * #strings))
+    local arr = ffi.cast("char **", runtime.malloc(ffi.sizeof("char *") * #strings))
     for i = 1, #strings do
         arr[i-1] = cString(strings[i])
     end
@@ -70,7 +74,7 @@ end
 
 function testProcessRawArgInfoList()
     local len = 3
-    local list = ffi.cast("SoapySDRArgInfo *", ffi.C.malloc(ffi.sizeof("SoapySDRArgInfo") * len))
+    local list = ffi.cast("SoapySDRArgInfo *", runtime.malloc(ffi.sizeof("SoapySDRArgInfo") * len))
     fillArgInfo(list[0], "first", SoapySDR.ArgInfoType.BOOL, "true", {}, {})
     fillArgInfo(list[1], "second", SoapySDR.ArgInfoType.INT, "7", {"7"}, {"Seven"})
     fillArgInfo(list[2], "third", SoapySDR.ArgInfoType.FLOAT, "0.5", {"0.5", "1.5"}, {"Half", "One and a half"})
