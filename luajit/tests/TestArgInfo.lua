@@ -9,25 +9,31 @@ luaunit = require("luaunit")
 
 -- The SoapySDRArgInfo clear functions free() every string, so the test
 -- inputs must be allocated on the C heap, as the C API would.
+-- strdup is not exported by the Windows C runtime, so copy with malloc.
 pcall(ffi.cdef, [[
     void *malloc(size_t size);
-    char *strdup(const char *s);
 ]])
+
+local function cString(s)
+    local str = ffi.cast("char *", ffi.C.malloc(#s + 1))
+    ffi.copy(str, s)
+    return str
+end
 
 local function cStringArray(strings)
     local arr = ffi.cast("char **", ffi.C.malloc(ffi.sizeof("char *") * #strings))
     for i = 1, #strings do
-        arr[i-1] = ffi.C.strdup(strings[i])
+        arr[i-1] = cString(strings[i])
     end
     return arr
 end
 
 local function fillArgInfo(info, key, argType, value, options, optionNames)
-    info.key = ffi.C.strdup(key)
-    info.value = ffi.C.strdup(value)
-    info.name = ffi.C.strdup(key .. " name")
-    info.description = ffi.C.strdup(key .. " description")
-    info.units = ffi.C.strdup("Hz")
+    info.key = cString(key)
+    info.value = cString(value)
+    info.name = cString(key .. " name")
+    info.description = cString(key .. " description")
+    info.units = cString("Hz")
     info.type = argType
     info.range.minimum = 0
     info.range.maximum = 10
