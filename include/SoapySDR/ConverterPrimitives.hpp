@@ -10,6 +10,7 @@
 
 #pragma once
 #include <stdint.h>
+#include <cmath>
 #include <limits>
 
 namespace SoapySDR
@@ -37,7 +38,9 @@ const uint8_t   S8_FULL_SCALE =  uint8_t(1<<7);
  * instead of wrapping, so a full-scale input of +1.0 maps to the
  * maximum value rather than overflowing to the minimum.
  * NaN converts to 0. In-range values truncate toward zero.
- * The selects below compile to branch-free min/max so loops vectorize.
+ * The clamp is branch-free so converter loops vectorize: AArch64 has
+ * single-instruction fmin/fmax, while on x86 fmin/fmax are library calls
+ * and these selects compile to minps/maxps instead.
  * \tparam IntType the integer type to convert to
  * \tparam FloatType float or double; must represent IntType's limits exactly
  * \param from the value already scaled to the integer's range
@@ -50,10 +53,13 @@ inline IntType saturate(const FloatType from){
   // parenthesized to stay immune to min/max macros from windows.h
   const FloatType lowest = FloatType((std::numeric_limits<IntType>::lowest)());
   const FloatType highest = FloatType((std::numeric_limits<IntType>::max)());
-  FloatType x = (from == from) ? from : FloatType(0);
-  x = (x < lowest) ? lowest : x;
-  x = (x > highest) ? highest : x;
-  return IntType(x);
+  const FloatType x = (from == from) ? from : FloatType(0);
+#if defined(__aarch64__)
+  return IntType(std::fmin(std::fmax(x, lowest), highest));
+#else
+  const FloatType atLeastLowest = (x < lowest) ? lowest : x;
+  return IntType((atLeastLowest > highest) ? highest : atLeastLowest);
+#endif
 }
 
 // type conversion: float <> signed integers

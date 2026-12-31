@@ -107,9 +107,11 @@ static void genericF32toS16(const void *srcBuff, void *dstBuff, const size_t num
 
   auto *src = (float*)srcBuff;
   auto *dst = (int16_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S16_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toS16(src[i] * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(src[i] * scale);
     }
 }
 
@@ -132,9 +134,11 @@ static void genericF32toU16(const void *srcBuff, void *dstBuff, const size_t num
 
   auto *src = (float*)srcBuff;
   auto *dst = (uint16_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S16_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toU16(src[i] * scaler);
+      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(src[i] * scale));
     }
 }
 
@@ -157,9 +161,11 @@ static void genericF32toS8(const void *srcBuff, void *dstBuff, const size_t numE
 
   auto *src = (float*)srcBuff;
   auto *dst = (int8_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S8_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toS8(src[i] * scaler);
+      dst[i] = SoapySDR::saturate<int8_t>(src[i] * scale);
     }
 }
 
@@ -182,9 +188,11 @@ static void genericF32toU8(const void *srcBuff, void *dstBuff, const size_t numE
 
   auto *src = (float*)srcBuff;
   auto *dst = (uint8_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S8_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toU8(src[i] * scaler);
+      dst[i] = SoapySDR::S8toU8(SoapySDR::saturate<int8_t>(src[i] * scale));
     }
 }
 
@@ -423,9 +431,11 @@ static void genericCF32toCS16(const void *srcBuff, void *dstBuff, const size_t n
 
   auto *src = (float*)srcBuff;
   auto *dst = (int16_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S16_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toS16(src[i] * scaler);
+      dst[i] = SoapySDR::saturate<int16_t>(src[i] * scale);
     }
 }
 
@@ -448,9 +458,11 @@ static void genericCF32toCU16(const void *srcBuff, void *dstBuff, const size_t n
 
   auto *src = (float*)srcBuff;
   auto *dst = (uint16_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S16_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toU16(src[i] * scaler);
+      dst[i] = SoapySDR::S16toU16(SoapySDR::saturate<int16_t>(src[i] * scale));
     }
 }
 
@@ -473,9 +485,11 @@ static void genericCF32toCS8(const void *srcBuff, void *dstBuff, const size_t nu
 
   auto *src = (float*)srcBuff;
   auto *dst = (int8_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S8_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toS8(src[i] * scaler);
+      dst[i] = SoapySDR::saturate<int8_t>(src[i] * scale);
     }
 }
 
@@ -498,9 +512,11 @@ static void genericCF32toCU8(const void *srcBuff, void *dstBuff, const size_t nu
 
   auto *src = (float*)srcBuff;
   auto *dst = (uint8_t*)dstBuff;
+  // scale once in float: double math per sample halves the vector width
+  const float scale = float(scaler * SoapySDR::S8_FULL_SCALE);
   for (size_t i = 0; i < numElems*elemDepth; i++)
     {
-      dst[i] = SoapySDR::F32toU8(src[i] * scaler);
+      dst[i] = SoapySDR::S8toU8(SoapySDR::saturate<int8_t>(src[i] * scale));
     }
 }
 
