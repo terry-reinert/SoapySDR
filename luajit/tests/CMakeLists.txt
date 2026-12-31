@@ -57,6 +57,13 @@ if (MSVC)
         ENVIRONMENT "SOAPY_SDR_TEST_C_RUNTIME=$<IF:$<CONFIG:Debug>,ucrtbased,ucrtbase>")
 endif()
 
+# TestGlobals lists bytecode with LuaJIT's jit.bc module, which some LuaJIT
+# installs (such as the Windows CI builds) do not ship.
+LUA_CHECK_MODULE("jit.bc" "jit.bc" LUAJIT_BC_FOUND)
+if (NOT LUAJIT_BC_FOUND)
+    return()
+endif()
+
 add_test(
     NAME LuaJIT_TestGlobals
     COMMAND ${LUAJIT_INTERPRETER} ${CMAKE_CURRENT_SOURCE_DIR}/TestGlobals.lua
