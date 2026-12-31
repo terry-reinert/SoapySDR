@@ -7,6 +7,7 @@
 
 #include <SoapySDR/Logger.hpp>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -27,7 +28,9 @@ static void otherHandler(const SoapySDRLogLevel, const char *)
     handlerCalls++;
 }
 
-#define CHECK(cond) do { if (!(cond)) { printf("FAIL: %s (line %d)\n", #cond, __LINE__); return false; } } while (0)
+#define CHECK(cond) do { \
+    if (!(cond)) { printf("FAIL: %s (line %d)\n", #cond, __LINE__); return false; } \
+} while (0)
 
 static bool checkSSIPassesLevel(void)
 {
@@ -64,7 +67,16 @@ static bool checkConcurrentChanges(void)
         });
     }
 
-    for (int i = 0; i < 2000; i++)
+    // Keep changing the handler and level until the loggers have logged
+    // during the changes: on a slow machine the threads may not start
+    // before 2000 changes are done. The deadline only bounds a broken run.
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    const auto keepChanging = [&deadline](const int i)
+    {
+        if (i < 2000) return true;
+        return handlerCalls < 100 && std::chrono::steady_clock::now() < deadline;
+    };
+    for (int i = 0; keepChanging(i); i++)
     {
         SoapySDR::registerLogHandler((i % 2) ? &otherHandler : &countingHandler);
         SoapySDR::setLogLevel((i % 3) ? SOAPY_SDR_INFO : SOAPY_SDR_ERROR);
