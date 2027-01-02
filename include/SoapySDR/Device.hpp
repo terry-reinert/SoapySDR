@@ -790,6 +790,9 @@ public:
      *    to achieve the specified overall frequency.
      *  - Use the name of a component for the key and the value "IGNORE"
      *    so that the tuning algorithm will avoid altering the component.
+     *  - The "CORR" component is an error correction in PPM.
+     *    It is only altered when a value is specified for it,
+     *    and it does not count towards the overall frequency.
      *  - Vendor specific implementations can also use the same args to augment
      *    tuning in other ways such as specifying fractional vs integer N tuning.
      *

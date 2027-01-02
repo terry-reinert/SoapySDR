@@ -6,7 +6,7 @@
 #include <SoapySDR/Device.hpp>
 #include <SoapySDR/Formats.hpp>
 #include <cstdlib>
-#include <algorithm> //min/max/find
+#include <algorithm> //min/max/find/remove
 
 SoapySDR::Device::~Device(void)
 {
@@ -357,10 +357,31 @@ SoapySDR::Range SoapySDR::Device::getGainRange(const int dir, const size_t chann
 /*******************************************************************
  * Frequency API
  ******************************************************************/
+static const char CORR_NAME[] = "CORR";
+
+//"CORR" is an error correction in PPM, so it is not part of the overall frequency
+static std::vector<std::string> withoutCorrection(std::vector<std::string> comps)
+{
+    comps.erase(std::remove(comps.begin(), comps.end(), CORR_NAME), comps.end());
+    return comps;
+}
+
+static bool hasSpecificValue(const SoapySDR::Kwargs &args, const std::string &name)
+{
+    const auto it = args.find(name);
+    return it != args.end() && it->second != "DEFAULT" && it->second != "IGNORE";
+}
+
 void SoapySDR::Device::setFrequency(const int dir, const size_t chan, double freq, const Kwargs &args)
 {
-    const auto comps = this->listFrequencies(dir, chan);
-    if (comps.empty()) return;
+    const auto allComps = this->listFrequencies(dir, chan);
+    const auto comps = withoutCorrection(allComps);
+
+    //the correction only changes when a value is specified
+    if (comps.size() != allComps.size() && hasSpecificValue(args, CORR_NAME))
+    {
+        this->setFrequency(dir, chan, CORR_NAME, std::atof(args.at(CORR_NAME).c_str()), args);
+    }
 
     //optional offset, use on RF element when specified
     const double offset = (args.count("OFFSET") != 0)?std::atof(args.at("OFFSET").c_str()):0.0;
@@ -377,7 +398,7 @@ void SoapySDR::Device::setFrequency(const int dir, const size_t chan, double fre
         {
             //do nothing, dont change component
         }
-        else if (args.count(name) != 0 && args.at(name) != "DEFAULT")
+        else if (hasSpecificValue(args, name))
         {
             //specific frequency for component specified
             const double f(std::atof(args.at(name).c_str()));
@@ -407,9 +428,8 @@ double SoapySDR::Device::getFrequency(const int dir, const size_t chan) const
     double freq = 0.0;
 
     //overall frequency is the sum of components
-    for (const auto &comp : this->listFrequencies(dir, chan))
+    for (const auto &name : withoutCorrection(this->listFrequencies(dir, chan)))
     {
-        const std::string &name = comp;
         freq += this->getFrequency(dir, chan, name);
     }
 
@@ -429,7 +449,7 @@ std::vector<std::string> SoapySDR::Device::listFrequencies(const int, const size
 SoapySDR::RangeList SoapySDR::Device::getFrequencyRange(const int dir, const size_t chan) const
 {
     //get a list of tunable components
-    const auto comps = this->listFrequencies(dir, chan);
+    const auto comps = withoutCorrection(this->listFrequencies(dir, chan));
     if (comps.empty()) return SoapySDR::RangeList();
 
     //get the range list for the RF component
@@ -475,7 +495,9 @@ SoapySDR::ArgInfoList SoapySDR::Device::getFrequencyArgsInfo(const int dir, cons
 
     if (comps.size() < 2) return args; //no tuning options with single components
 
-    //support offset tuning
+    //support offset tuning when another component can compensate
+    const auto tuningComps = withoutCorrection(comps);
+    if (tuningComps.size() > 1)
     {
         SoapySDR::ArgInfo info;
         info.key = "OFFSET";
@@ -484,7 +506,7 @@ SoapySDR::ArgInfoList SoapySDR::Device::getFrequencyArgsInfo(const int dir, cons
         info.units = "Hz";
         info.type = SoapySDR::ArgInfo::FLOAT;
         info.description = "Tune the LO with an offset and compensate with the baseband CORDIC.";
-        SoapySDR::RangeList ranges = this->getFrequencyRange(dir, chan, comps.at(1));
+        SoapySDR::RangeList ranges = this->getFrequencyRange(dir, chan, tuningComps.at(1));
         if (!ranges.empty()) info.range = ranges.front();
         args.push_back(info);
     }
@@ -495,7 +517,7 @@ SoapySDR::ArgInfoList SoapySDR::Device::getFrequencyArgsInfo(const int dir, cons
         SoapySDR::ArgInfo info;
         info.key = comps[comp_i];
         info.value = "DEFAULT";
-        info.units = "Hz";
+        info.units = (info.key == CORR_NAME) ? "PPM" : "Hz";
         info.type = SoapySDR::ArgInfo::FLOAT;
         info.description = "Specify a specific value for this component or IGNORE to skip tuning it.";
         info.options.push_back("DEFAULT");
