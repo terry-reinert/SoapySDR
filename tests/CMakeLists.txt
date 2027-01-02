@@ -32,6 +32,10 @@ add_executable(TestDeviceCWrappers TestDeviceCWrappers.cpp)
 target_link_libraries(TestDeviceCWrappers SoapySDR)
 add_test(TestDeviceCWrappers TestDeviceCWrappers)
 
+add_executable(TestDeviceGPIO TestDeviceGPIO.cpp)
+target_link_libraries(TestDeviceGPIO SoapySDR)
+add_test(TestDeviceGPIO TestDeviceGPIO)
+
 add_executable(TestRegistryThreads TestRegistryThreads.cpp)
 target_link_libraries(TestRegistryThreads SoapySDR)
 add_test(TestRegistryThreads TestRegistryThreads)
